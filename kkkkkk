@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ตรวจสอบสินค้า AI — HTML</title>
+
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* small animation */
+    @keyframes slideWidth {
+      from { width: 0%; }
+      to { width: var(--w); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-6 font-sans">
+
+  <div class="max-w-5xl mx-auto">
+    <!-- Header -->
+    <header class="bg-white rounded-2xl shadow-2xl p-6 mb-6 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div class="bg-indigo-600 p-3 rounded-xl text-white">
+          <!-- simple search icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M21 21l-4.35-4.35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="11" cy="11" r="6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-800">ตรวจสอบสินค้า AI</h1>
+          <p class="text-gray-600">ตรวจสอบว่ารูปภาพและชื่อสินค้าตรงกันหรือไม่</p>
+        </div>
+      </div>
+
+      <div id="resetWrap" class="hidden">
+        <button id="resetBtn" class="flex items-center gap-2 px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg">
+          <!-- refresh icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M21 12a9 9 0 1 0-3.07 6.36L21 12z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M21 3v6h-6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="hidden sm:inline">เริ่มใหม่</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <!-- LEFT: upload + name + button -->
+      <section class="space-y-6">
+        <!-- Upload card -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <label class="block text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <span class="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">1</span>
+            เลือกรูปภาพสินค้า
+          </label>
+
+          <div id="uploadArea" class="space-y-3">
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button id="pickFileBtn" class="flex-1 flex items-center justify-center gap-3 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-6 py-3 rounded-xl hover:from-indigo-700 hover:to-indigo-800 transition shadow-lg font-semibold">
+                <!-- upload icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M7 10l5-5 5 5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M12 5v14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                เลือกจากไฟล์
+              </button>
+
+              <button id="cameraBtn" class="flex-1 flex items-center justify-center gap-3 bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-3 rounded-xl hover:from-green-700 hover:to-green-800 transition shadow-lg font-semibold">
+                <!-- camera icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M23 19V7a2 2 0 0 0-2-2h-3l-2-3H8L6 5H3a2 2 0 0 0-2 2v12" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="12" cy="14" r="4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                ถ่ายรูปด้วยกล้อง
+              </button>
+            </div>
+
+            <!-- preview -->
+            <div id="previewWrap" class="hidden space-y-3">
+              <div class="relative group">
+                <img id="previewImg" src="" alt="Selected product" class="w-full h-64 object-contain rounded-xl border-2 border-gray-200 bg-gray-50" />
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100">
+                  <button id="changeImageBtn" class="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition font-semibold">เปลี่ยนรูป</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- hidden file inputs -->
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        </div>
+
+        <!-- product name -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+          <label class="block text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <span class="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold">2</span>
+            ใส่ชื่อสินค้า
+          </label>
+
+          <input id="productName" type="text" placeholder='เช่น "iPhone 15 Pro Max" หรือ "TOA B650"' class="w-full px-4 py-4 border-2 border-gray-300 rounded-xl focus:border-indigo-600 focus:outline-none text-lg" />
+          <p class="text-sm text-gray-500 mt-2">💡 ใส่ยี่ห้อและรุ่นให้ชัดเจน เช่น "Samsung Galaxy S24" หรือ "TOA Speaker B650"</p>
+        </div>
+
+        <!-- analyze button -->
+        <div>
+          <button id="analyzeBtn" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-5 rounded-xl font-bold text-lg hover:from-purple-700 hover:to-pink-700 transition flex items-center justify-center gap-3 shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg id="analyzeIcon" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M21 21l-4.35-4.35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="11" cy="11" r="6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="analyzeText">เริ่มตรวจสอบความตรงกัน</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT: analysis results -->
+      <section class="space-y-6">
+        <!-- image analysis -->
+        <div id="imageAnalysisCard" class="bg-white rounded-xl shadow-lg p-6 hidden">
+          <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <!-- info icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="10" stroke-width="1.6" />
+              <path d="M12 8h.01" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M11 12h1v4h1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            ข้อมูลที่วิเคราะห์ได้จากรูปภาพ
+          </h3>
+
+          <div id="imageAnalysisList" class="space-y-3">
+            <!-- lines inserted here -->
+          </div>
+        </div>
+
+        <!-- result card -->
+        <div id="resultCard" class="rounded-xl shadow-xl p-6 hidden"></div>
+      </section>
+    </div>
+  </div>
+
+<script>
+/*
+  product-verifier.html
+  - Standalone HTML + JS (no external backend). 
+  - Mock analysis + mock search are used to simulate a real flow.
+  - Replace analyzeImageMock() and searchGoogleMock() with real API calls as needed.
+*/
+
+/* DOM refs */
+const fileInput = document.getElementById('fileInput');
+const cameraInput = document.getElementById('cameraInput');
+const pickBtn = document.getElementById('pickFileBtn');
+const cameraBtn = document.getElementById('cameraBtn');
+const previewWrap = document.getElementById('previewWrap');
+const previewImg = document.getElementById('previewImg');
+const changeImageBtn = document.getElementById('changeImageBtn');
+const productNameEl = document.getElementById('productName');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const analyzeText = document.getElementById('analyzeText');
+const analyzeIcon = document.getElementById('analyzeIcon');
+const imageAnalysisCard = document.getElementById('imageAnalysisCard');
+const imageAnalysisList = document.getElementById('imageAnalysisList');
+const resultCard = document.getElementById('resultCard');
+const resetBtn = document.getElementById('resetBtn');
+const resetWrap = document.getElementById('resetWrap');
+
+let selectedDataURL = null;
+let currentAnalysis = null;
+let currentResult = null;
+
+/* helpers */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* File selection handlers */
+pickBtn.addEventListener('click', () => fileInput.click());
+cameraBtn.addEventListener('click', () => cameraInput.click());
+
+fileInput.addEventListener('change', handleFileSelect);
+cameraInput.addEventListener('change', handleFileSelect);
+
+changeImageBtn.addEventListener('click', () => {
+  // open file to replace
+  fileInput.click();
+});
+
+resetBtn?.addEventListener('click', resetAll);
+
+/* choose file */
+function handleFileSelect(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    alert('⚠️ ไฟล์รูปภาพใหญ่เกินไป กรุณาเลือกไฟล์ที่เล็กกว่า 5MB');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    selectedDataURL = ev.target.result;
+    previewImg.src = selectedDataURL;
+    previewWrap.classList.remove('hidden');
+    resetWrap.classList.remove('hidden');
+    imageAnalysisCard.classList.add('hidden');
+    resultCard.classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Reset */
+function resetAll(){
+  selectedDataURL = null;
+  currentAnalysis = null;
+  currentResult = null;
+  previewImg.src = '';
+  previewWrap.classList.add('hidden');
+  productNameEl.value = '';
+  imageAnalysisCard.classList.add('hidden');
+  resultCard.classList.add('hidden');
+  resetWrap.classList.add('hidden');
+}
+
+/* Main analyze flow */
+analyzeBtn.addEventListener('click', async () => {
+  const name = (productNameEl.value || '').trim();
+  if (!selectedDataURL || !name) {
+    alert('⚠️ กรุณาเลือกรูปภาพและใส่ชื่อสินค้า');
+    return;
+  }
+
+  // disable button and show step
+  analyzeBtn.disabled = true;
+  setAnalyzingState(true, 'กำลังวิเคราะห์รูปภาพ...');
+
+  try {
+    // STEP 1: analyze image (mock). Replace with real API if needed.
+    const imageData = await analyzeImageMock(selectedDataURL);
+    currentAnalysis = imageData;
+    renderImageAnalysis(imageData);
+    await sleep(700);
+
+    // STEP 2: search web (mock)
+    setAnalyzingState(true, 'กำลังค้นหาจาก Google...');
+    const searchInfo = await searchGoogleMock(name);
+    await sleep(700);
+
+    // STEP 3: verify
+    setAnalyzingState(true, 'กำลังเปรียบเทียบข้อมูล...');
+    const verification = verifyMatch(imageData, name, searchInfo);
+    currentResult = verification;
+    renderResult(verification);
+  } catch (err) {
+    console.error(err);
+    renderError(err);
+  } finally {
+    analyzeBtn.disabled = false;
+    setAnalyzingState(false);
+  }
+});
+
+/* UI state for analyze button */
+function setAnalyzingState(isAnalyzing, text='') {
+  if (isAnalyzing) {
+    analyzeText.innerText = text || 'กำลังตรวจสอบ...';
+    // spinner icon
+    analyzeIcon.innerHTML = '<animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/>' +
+      '<path d="M21 21l-4.35-4.35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="11" cy="11" r="6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  } else {
+    analyzeText.innerText = 'เริ่มตรวจสอบความตรงกัน';
+    analyzeIcon.innerHTML = '<path d="M21 21l-4.35-4.35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+}
+
+/* Render image analysis */
+function renderImageAnalysis(data) {
+  imageAnalysisList.innerHTML = '';
+  const rows = [
+    ['ประเภทสินค้า', data.productType || 'ไม่ระบุ'],
+    ['ยี่ห้อ', data.brand || 'ไม่ระบุ'],
+    ['รุ่น', data.model || 'ไม่ระบุ'],
+    ['สี', data.color || 'ไม่ระบุ']
+  ];
+  rows.forEach(([label, value]) => {
+    const row = document.createElement('div');
+    row.className = 'flex justify-between py-2 border-b border-gray-200';
+    row.innerHTML = `<span class="text-gray-600">${label}:</span><span class="font-semibold text-gray-800">${value}</span>`;
+    imageAnalysisList.appendChild(row);
+  });
+  imageAnalysisCard.classList.remove('hidden');
+}
+
+/* Render result card */
+function renderResult(result) {
+  resultCard.className = 'rounded-xl shadow-xl p-6';
+  // color background depending on match
+  if (result.isMatch) {
+    resultCard.classList.add('bg-gradient-to-br','from-green-50','to-emerald-50','border-2','border-green-300');
+  } else {
+    resultCard.classList.add('bg-gradient-to-br','from-red-50','to-rose-50','border-2','border-red-300');
+  }
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+  resultCard.innerHTML = `
+    <div class="flex items-start gap-4 mb-4">
+      <div class="${result.isMatch ? 'bg-green-600' : 'bg-red-600'} p-3 rounded-full flex-shrink-0">
+        ${result.isMatch ? checkIconSVG() : xIconSVG()}
+      </div>
+      <div class="flex-1">
+        <h3 class="text-2xl font-bold mb-1 ${result.isMatch ? 'text-green-800' : 'text-red-800'}">
+          ${result.isMatch ? '✓ ตรงกัน!' : '✗ ไม่ตรงกัน'}
+        </h3>
+        <p class="text-sm text-gray-600">ตรวจสอบเมื่อ ${timeStr}</p>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div class="flex justify-between items-center text-sm mb-2">
+        <span class="font-semibold text-gray-700">ระดับความมั่นใจ:</span>
+        <span class="font-bold text-xl ${result.confidence >= 80 ? 'text-green-600' : (result.confidence >=50 ? 'text-yellow-600' : 'text-red-600')}">${result.confidence}%</span>
+      </div>
+      <div class="w-full bg-gray-300 rounded-full h-4 overflow-hidden shadow-inner">
+        <div id="confBar" class="h-4 rounded-full ${result.confidence >= 80 ? 'bg-gradient-to-r from-green-500 to-green-600' : (result.confidence >=50 ? 'bg-gradient-to-r from-yellow-500 to-orange-500' : 'bg-gradient-to-r from-red-500 to-red-600') }" style="width:0%"></div>
+      </div>
+      <p class="text-xs text-gray-500 mt-1 text-center">${result.confidence >= 80 ? 'ความมั่นใจสูง' : (result.confidence >=50 ? 'ความมั่นใจปานกลาง' : 'ความมั่นใจต่ำ')}</p>
+    </div>
+
+    <div class="bg-white bg-opacity-70 rounded-lg p-4 mb-3">
+      <p class="font-semibold text-gray-800 mb-2">📋 เหตุผล</p>
+      <p class="text-gray-700 leading-relaxed text-sm">${escapeHtml(result.reason)}</p>
+    </div>
+
+    ${ result.details ? `
+    <div class="bg-white bg-opacity-70 rounded-lg p-4 mb-3">
+      <p class="font-semibold text-gray-800 mb-2">📝 รายละเอียด</p>
+      <p class="text-gray-700 leading-relaxed text-sm">${escapeHtml(result.details)}</p>
+    </div>` : '' }
+
+    ${ (!result.isMatch && result.correctName) ? `
+    <div class="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 mb-3">
+      <p class="font-semibold text-blue-800 mb-2">✏️ ชื่อที่ควรเป็น</p>
+      <p class="text-blue-900 font-bold text-lg">${escapeHtml(result.correctName)}</p>
+    </div>` : '' }
+
+    ${ result.suggestions ? `
+    <div class="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-4">
+      <div class="flex items-start gap-3">
+        ${alertIconSVG()}
+        <div class="flex-1">
+          <p class="font-semibold text-yellow-800 mb-2">⚠️ คำแนะนำ</p>
+          <p class="text-yellow-700 leading-relaxed text-sm">${escapeHtml(result.suggestions)}</p>
+        </div>
+      </div>
+    </div>` : '' }
+  `;
+
+  // animate confidence bar
+  const confBar = document.getElementById('confBar');
+  if (confBar) {
+    // animate to width
+    setTimeout(() => {
+      confBar.style.width = result.confidence + '%';
+      confBar.style.transition = 'width 900ms ease-out';
+    }, 80);
+  }
+
+  resultCard.classList.remove('hidden');
+}
+
+/* Render error */
+function renderError(err) {
+  resultCard.className = 'rounded-xl shadow-xl p-6 bg-red-50 border-2 border-red-300';
+  resultCard.innerHTML = `<div class="text-red-800 font-semibold">เกิดข้อผิดพลาดในการตรวจสอบ</div><div class="text-sm text-gray-700 mt-2">${escapeHtml(err.message || String(err))}</div>`;
+  resultCard.classList.remove('hidden');
+}
+
+/* Simple mock image analyzer - you should replace this with a real vision API call */
+async function analyzeImageMock(dataURL) {
+  // Example: analyze by filename heuristics, color detection, or run a real model
+  // For demo, return a fake analysis depending on file size / data
+  // Here we return a constant example for clarity
+  await sleep(300);
+  return {
+    productType: 'ลำโพง',
+    brand: 'TOA',
+    model: 'B650',
+    color: 'ดำ',
+    description: 'ลำโพงติดผนัง TOA ขนาด 6.5 นิ้ว',
+    confidence: 78
+  };
+}
+
+/* Simple mock web search — replace with server-side call to Google / other */
+async function searchGoogleMock(query) {
+  await sleep(350);
+  // pretend we found a snippet
+  return `ผลการค้นหา: "${query}" — ตัวอย่าง: ลำโพง TOA รุ่น B650 เป็นลำโพงติดผนัง ขนาด 6.5 นิ้ว เหมาะสำหรับใช้งานสาธารณะ`;
+}
+
+/* Verification logic */
+function verifyMatch(imageData, productName, searchResults) {
+  const nameLower = productName.toLowerCase();
+  const brandLower = (imageData.brand || '').toLowerCase();
+  const modelLower = (imageData.model || '').toLowerCase();
+  const typeLower = (imageData.productType || '').toLowerCase();
+
+  let matchCount = 0;
+  let totalChecks = 0;
+
+  if (brandLower && brandLower !== 'ไม่ระบุ') {
+    totalChecks++;
+    if (nameLower.includes(brandLower) || (searchResults || '').toLowerCase().includes(brandLower)) matchCount++;
+  }
+  if (modelLower && modelLower !== 'ไม่ระบุ') {
+    totalChecks++;
+    if (nameLower.includes(modelLower) || (searchResults || '').toLowerCase().includes(modelLower)) matchCount++;
+  }
+  if (typeLower && typeLower !== 'สินค้าทั่วไป') {
+    totalChecks++;
+    if (nameLower.includes(typeLower) || (searchResults || '').toLowerCase().includes(typeLower)) matchCount++;
+  }
+
+  const confidence = totalChecks > 0 ? Math.round((matchCount / totalChecks) * 100) : 50;
+  const isMatch = confidence >= 60;
+
+  return {
+    isMatch,
+    confidence,
+    reason: isMatch
+      ? `ชื่อสินค้า "${productName}" มีความสอดคล้องกับสินค้าในรูป (${imageData.productType} ${imageData.brand} ${imageData.model})`
+      : `ชื่อสินค้า "${productName}" อาจไม่ตรงกับสินค้าในรูป ซึ่งดูเหมือนจะเป็น ${imageData.productType} ${imageData.brand}`,
+    details: `จากการวิเคราะห์รูปภาพพบว่าเป็น ${imageData.productType} ${imageData.brand} ${imageData.model} — ${searchResults}`,
+    correctName: isMatch ? null : `${imageData.productType} ${imageData.brand} ${imageData.model}`.trim(),
+    suggestions: isMatch ? 'ชื่อสินค้าและรูปภาพสอดคล้องกัน' : 'แนะนำให้ตรวจสอบชื่อสินค้าอีกครั้ง หรือถ่ายรูปให้ชัดเจนขึ้น เพื่อผลลัพธ์ที่แม่นยำกว่า'
+  };
+}
+
+/* Utility: escape HTML to avoid injection when rendering strings */
+function escapeHtml(s){
+  if (!s) return '';
+  return String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+/* small svg helpers */
+function checkIconSVG(){
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M20 6L9 17l-5-5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function xIconSVG(){
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M18 6L6 18M6 6l12 12" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+function alertIconSVG(){
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-yellow-600 flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 9v4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 17h.01" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/* ====== NOTES for integrating real APIs ======
+ - To call a Vision model (e.g., Claude/Anthropic or other), you should NOT call from browser directly with secret keys.
+ - Instead:
+   1) Create a server endpoint (e.g., /api/analyze) on your backend.
+   2) From this endpoint, upload the image or send base64 to the API provider using your server API key.
+   3) Return the parsed analysis to the browser.
+ - Same for web search: perform server-side search or use a dedicated search API, then send results to client.
+ - The front-end functions analyzeImageMock() and searchGoogleMock() are the places to replace with fetch() to your server endpoints.
+==================================================== */
+
+</script>
+</body>
+</html>
